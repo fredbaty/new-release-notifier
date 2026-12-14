@@ -76,6 +76,7 @@ class MusicBrainzClient:
                 )
 
             last_attempt = attempt == self.max_retries - 1
+            retry_after = 0.0
 
             try:
                 self._rate_limit()
@@ -94,17 +95,29 @@ class MusicBrainzClient:
                     response.raise_for_status()
                     return response.json()
 
+                headers = response.headers
+                remaining = headers.get("X-RateLimit-Remaining", "?")
+                limit = headers.get("X-RateLimit-Limit", "?")
                 log.warning(
-                    f"Rate limit exceeded ({response.status_code}) on attempt {attempt + 1}"
+                    f"Rate limit exceeded ({response.status_code}) on attempt "
+                    f"{attempt + 1}, server-wide remaining {remaining}/{limit}"
                 )
                 if last_attempt:
                     response.raise_for_status()
+                retry_after = self._retry_after(response)
 
             sleep_time = min(self.initial_backoff * (2**attempt), self.max_backoff)
             jitter = random.uniform(0.1, 0.3) * sleep_time
-            time.sleep(sleep_time + jitter)
+            time.sleep(max(sleep_time + jitter, retry_after))
 
         raise ConnectionTimeoutError(f"Exhausted {self.max_retries} attempts for {path}")
+
+    def _retry_after(self, response: requests.Response) -> float:
+        """Seconds the server asked to wait, capped at max_backoff; 0 if unstated."""
+        try:
+            return min(float(response.headers.get("Retry-After", 0)), self.max_backoff)
+        except ValueError:
+            return 0.0
 
     def get_recent_releases(
         self,
