@@ -96,11 +96,11 @@ class MusicBrainzClient:
                     return response.json()
 
                 headers = response.headers
-                remaining = headers.get("X-RateLimit-Remaining", "?")
-                limit = headers.get("X-RateLimit-Limit", "?")
+                zone = headers.get("X-RateLimit-Zone", "?")
                 log.warning(
                     f"Rate limit exceeded ({response.status_code}) on attempt "
-                    f"{attempt + 1}, server-wide remaining {remaining}/{limit}"
+                    f"{attempt + 1}, zone {zone}, "
+                    f"Retry-After {headers.get('Retry-After', '?')}"
                 )
                 if last_attempt:
                     response.raise_for_status()
