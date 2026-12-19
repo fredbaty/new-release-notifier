@@ -26,6 +26,10 @@ class MusicBrainzClient:
 
     def __init__(self, config: MusicBrainzConfig = MusicBrainzConfig()):
         self.last_request_time = 0.0
+        self.min_rate_limit_delay = config.rate_limit_delay
+        self.max_rate_limit_delay = max(
+            config.max_rate_limit_delay, config.rate_limit_delay
+        )
         self.rate_limit_delay = config.rate_limit_delay
         self.max_retries = config.max_retries
         self.initial_backoff = config.initial_backoff
@@ -92,15 +96,23 @@ class MusicBrainzClient:
             else:
                 # MusicBrainz signals throttling with 503, not just 429.
                 if response.status_code not in (429, 503):
+                    self.rate_limit_delay = max(
+                        self.min_rate_limit_delay, self.rate_limit_delay * 0.9
+                    )
                     response.raise_for_status()
                     return response.json()
 
+                self.rate_limit_delay = min(
+                    self.max_rate_limit_delay, self.rate_limit_delay * 2
+                )
+
                 headers = response.headers
-                remaining = headers.get("X-RateLimit-Remaining", "?")
-                limit = headers.get("X-RateLimit-Limit", "?")
+                zone = headers.get("X-RateLimit-Zone", "?")
                 log.warning(
                     f"Rate limit exceeded ({response.status_code}) on attempt "
-                    f"{attempt + 1}, server-wide remaining {remaining}/{limit}"
+                    f"{attempt + 1}, zone {zone}, "
+                    f"Retry-After {headers.get('Retry-After', '?')}, "
+                    f"request delay now {self.rate_limit_delay:.1f}s"
                 )
                 if last_attempt:
                     response.raise_for_status()

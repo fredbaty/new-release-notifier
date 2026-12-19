@@ -18,6 +18,8 @@ class MusicBrainzConfig(BaseModel):
     version: float = 1.0
     contact: str = ""
     rate_limit_delay: float = 1.1
+    # Each 503 doubles the delay between all requests up to this; successes ease it back.
+    max_rate_limit_delay: float = 10.0
     max_retries: int = 3
     initial_backoff: int = 1  # seconds
     max_backoff: int = 60  # seconds
