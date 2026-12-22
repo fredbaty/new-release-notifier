@@ -3,7 +3,7 @@
 import requests
 import logging
 
-from src.config import HealthCheckConfig, NtfyConfig
+from new_release_notifier.config import HealthCheckConfig, NtfyConfig
 
 log = logging.getLogger(__name__)
 
