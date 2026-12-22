@@ -1,24 +1,22 @@
-"""Main entry point for the new release notifier."""
+"""The notification run: check owned artists for new releases and notify."""
 
 import logging
 from datetime import datetime, timedelta
 
 import typer
 
-from src.beets_reader import BeetsReader
-from src.config import load_config
-from src.database import NotificationDatabase
-from src.log_config import basic_config
-from src.musicbrainz import MusicBrainzClient
-from src.notifications import NotificationClient, HealthCheck
+from new_release_notifier.beets_reader import BeetsReader
+from new_release_notifier.config import load_config
+from new_release_notifier.database import NotificationDatabase
+from new_release_notifier.log_config import basic_config
+from new_release_notifier.musicbrainz import MusicBrainzClient
+from new_release_notifier.notifications import NotificationClient, HealthCheck
 
 
 log = logging.getLogger(__name__)
-app = typer.Typer()
 
 
-@app.command()
-def main(
+def run(
     config_path: str = typer.Option(
         "data/app_config.yml",
         "--config",
@@ -30,7 +28,7 @@ def main(
         None, "--artist", help="Test with a single artist by name"
     ),
 ):
-    """Main entry point for the new release notifier."""
+    """Check owned artists for new releases and send notifications."""
     basic_config(verbose)
     log = logging.getLogger(__name__)
 
@@ -165,6 +163,3 @@ def main(
     finally:
         log.info("+-+-+-+-+-END-NEW_RELEASE_NOTIFIER-+-+-+-+-+")
 
-
-if __name__ == "__main__":
-    app()

@@ -7,7 +7,7 @@ from datetime import datetime, timedelta
 
 import requests
 
-from src.config import MusicBrainzConfig
+from new_release_notifier.config import MusicBrainzConfig
 
 log = logging.getLogger(__name__)
 

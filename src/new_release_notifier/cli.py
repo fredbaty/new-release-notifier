@@ -1,12 +1,14 @@
-"""CLI tool to ignore/unignore artists by searching beets database."""
+"""nrn: the notification run, plus managing ignored artists by searching the beets database."""
 
 import typer
 
-from src.beets_reader import BeetsReader
-from src.config import load_config
-from src.database import NotificationDatabase
+from new_release_notifier.beets_reader import BeetsReader
+from new_release_notifier.config import load_config
+from new_release_notifier.database import NotificationDatabase
+from new_release_notifier.main import run
 
 app = typer.Typer()
+app.command()(run)
 
 
 def search_artists(beets: BeetsReader, search_term: str) -> dict[str, str]:

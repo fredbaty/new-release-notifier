@@ -42,34 +42,34 @@ musicbrainz:
 
 ```bash
 # Run with default config path
-python main.py
+nrn run
 
 # Specify config file
-python main.py --config /path/to/config.yml
+nrn run --config /path/to/config.yml
 
 # Test with a single artist
-python main.py --artist "Artist Name"
+nrn run --artist "Artist Name"
 
 # Enable debug logging
-python main.py --verbose
+nrn run --verbose
 ```
 
 ## Managing ignored artists
 
-Use `update_db.py` to ignore artists you don't want release notifications for:
+Use `nrn` to ignore artists you don't want release notifications for:
 
 ```bash
 # Ignore artists matching search terms
-python update_db.py ignore "the beatles" "rolling stones"
+nrn ignore "the beatles" "rolling stones"
 
 # Unignore an artist
-python update_db.py unignore "the beatles"
+nrn unignore "the beatles"
 
 # List all ignored artists
-python update_db.py list-ignored
+nrn list-ignored
 
 # Skip confirmation prompt
-python update_db.py ignore "various artists" -y
+nrn ignore "various artists" -y
 ```
 
 ## Installation
@@ -77,6 +77,9 @@ python update_db.py ignore "various artists" -y
 ```bash
 uv sync
 ```
+
+From a checkout, run commands with `uv run nrn ...`, or put `nrn` on your PATH with
+`uv tool install .`.
 
 ## Docker
 
@@ -93,9 +96,10 @@ docker run --rm \
   new-release-notifier
 ```
 
-The beets database is opened read-only, so a `:ro` mount is safe. Other commands
-run by overriding the default, e.g.:
+The beets database is opened read-only, so a `:ro` mount is safe. With no
+arguments the container does `nrn run`; any arguments replace that, e.g.:
 
 ```bash
-docker run --rm ... new-release-notifier python update_db.py list-ignored
+docker run --rm ... new-release-notifier run --verbose
+docker run --rm ... new-release-notifier list-ignored
 ```
