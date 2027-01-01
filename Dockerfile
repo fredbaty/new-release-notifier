@@ -10,15 +10,16 @@ COPY pyproject.toml uv.lock ./
 RUN uv sync --frozen --no-dev --no-install-project
 
 COPY src/ ./src/
-COPY main.py update_db.py ./
+# Installs the project itself, which puts nrn on PATH.
+RUN uv sync --frozen --no-dev --no-editable
 
 ENV PATH="/app/.venv/bin:$PATH"
 
 # Config is mounted in rather than baked, so the image holds no secrets.
-# Set here so update_db.py and main.py both find it without --config.
+# Set here so every nrn command finds it without --config.
 ENV NRN_CONFIG=/config/config.yml
 
-# ENTRYPOINT so `compose run <service> --verbose` appends flags rather than
-# replacing the command. Running update_db.py needs --entrypoint python.
-ENTRYPOINT ["python", "main.py"]
-CMD []
+# With no arguments the container does the notification run. Any arguments replace
+# the CMD, e.g. `run --verbose` or `ignore "artist"`.
+ENTRYPOINT ["nrn"]
+CMD ["run"]
